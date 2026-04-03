@@ -13,68 +13,88 @@ const safeJsonParse = (value) => {
 
 export const getAccessToken = () => localStorage.getItem(ACCESS_TOKEN_KEY) || "";
 
+const normalizeStoredUser = (user = {}) => {
+  const resolvedId = user.id || user._id || user.user_id || "";
+
+  return {
+    ...user,
+    id: resolvedId,
+    user_id: user.user_id || resolvedId,
+    name: user.name || "",
+    email: user.email || "",
+    role: user.role || "",
+    lastLogin: user.lastLogin || "",
+  };
+};
+
 export const getStoredUser = () => {
   const parsedUser = safeJsonParse(localStorage.getItem(USER_KEY));
 
   if (parsedUser) {
-    return parsedUser;
+    return normalizeStoredUser(parsedUser);
   }
 
   const id = localStorage.getItem("id") || localStorage.getItem("user_id") || "";
   const name = localStorage.getItem("name") || localStorage.getItem("adminName") || "";
+  const email = localStorage.getItem("email") || "";
+  const lastLogin = localStorage.getItem("lastLogin") || "";
   const role =
     localStorage.getItem("role") ||
     localStorage.getItem("userRole") ||
     (localStorage.getItem("adminId") ? "admin" : "");
 
-  if (!id && !name && !role) {
+  if (!id && !name && !email && !role) {
     return null;
   }
 
-  return { id, name, role };
+  return normalizeStoredUser({ id, user_id: id, name, email, role, lastLogin });
 };
 
 export const setAuthSession = ({ accessToken, user }) => {
   if (accessToken) {
     localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+    localStorage.setItem("token", accessToken);
+    localStorage.setItem("authToken", accessToken);
   }
 
   if (!user) {
     return;
   }
 
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  const normalizedUser = normalizeStoredUser(user);
 
-  if (user.id || user._id || user.user_id) {
-    const resolvedId = user.id || user._id || user.user_id;
+  localStorage.setItem(USER_KEY, JSON.stringify(normalizedUser));
+
+  if (normalizedUser.id) {
+    const resolvedId = normalizedUser.id;
     localStorage.setItem("id", resolvedId);
     localStorage.setItem("user_id", resolvedId);
   }
 
-  if (user.name) {
-    localStorage.setItem("name", user.name);
+  if (normalizedUser.name) {
+    localStorage.setItem("name", normalizedUser.name);
   }
 
-  if (user.email) {
-    localStorage.setItem("email", user.email);
+  if (normalizedUser.email) {
+    localStorage.setItem("email", normalizedUser.email);
   }
 
-  if (user.lastLogin) {
-    localStorage.setItem("lastLogin", user.lastLogin);
+  if (normalizedUser.lastLogin) {
+    localStorage.setItem("lastLogin", normalizedUser.lastLogin);
   }
 
-  if (user.role) {
-    localStorage.setItem("role", user.role);
-    localStorage.setItem("userRole", user.role);
+  if (normalizedUser.role) {
+    localStorage.setItem("role", normalizedUser.role);
+    localStorage.setItem("userRole", normalizedUser.role);
   }
 
-  if (String(user.role || "").toLowerCase() === "admin") {
-    if (user.name) {
-      localStorage.setItem("adminName", user.name);
+  if (String(normalizedUser.role || "").toLowerCase() === "admin") {
+    if (normalizedUser.name) {
+      localStorage.setItem("adminName", normalizedUser.name);
     }
 
-    if (user.id || user._id || user.user_id) {
-      localStorage.setItem("adminId", user.id || user._id || user.user_id);
+    if (normalizedUser.id) {
+      localStorage.setItem("adminId", normalizedUser.id);
     }
   } else {
     localStorage.removeItem("adminId");
@@ -85,6 +105,8 @@ export const setAuthSession = ({ accessToken, user }) => {
 export const clearAuthSession = () => {
   [
     ACCESS_TOKEN_KEY,
+    "token",
+    "authToken",
     USER_KEY,
     "id",
     "user_id",

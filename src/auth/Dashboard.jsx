@@ -75,7 +75,8 @@ function Dashboard() {
   useEffect(() => {
     const storedUser = getStoredUser();
     const storedName = storedUser?.name || "";
-    const storedLastLogin = storedUser?.lastLogin || localStorage.getItem("lastLogin");
+    const storedLastLogin =
+      storedUser?.lastLogin || localStorage.getItem("lastLogin");
 
     if (storedName) {
       const formattedName = toTitleCase(storedName);
@@ -161,31 +162,6 @@ function Dashboard() {
                   </div>
                 </div>
               </Link>
-
-              {/* Booking Details Button */}
-              <button
-                onClick={() => {
-                  if (!showBookings) {
-                    fetchBookings();
-                  }
-                  setShowBookings(!showBookings);
-                }}
-                className="group flex items-center justify-between p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-all duration-300 w-full"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="p-2 rounded-lg bg-gray-200">
-                    <Calendar className="w-5 h-5 text-gray-700" />
-                  </div>
-                  <div className="text-left">
-                    <h3 className="font-medium text-gray-900">
-                      Show Booking Details
-                    </h3>
-                    <p className="text-sm text-gray-500">
-                      View your bookings and payments
-                    </p>
-                  </div>
-                </div>
-              </button>
             </div>
             <div className="pt-4">
               <button

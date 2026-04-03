@@ -6,6 +6,28 @@ import { isAdmin, setAuthSession } from "../utils/auth";
 const extractAccessToken = (payload = {}) =>
   payload.accessToken || payload.token || payload?.data?.accessToken || "";
 
+const normalizeAdminUser = (payload = {}, fallbackEmail = "") => {
+  const responseUser = payload.user || payload.data?.user || {};
+  const resolvedId =
+    responseUser.id ||
+    responseUser._id ||
+    responseUser.user_id ||
+    payload.id ||
+    payload.adminId ||
+    payload.user_id ||
+    "";
+
+  return {
+    ...responseUser,
+    id: resolvedId,
+    user_id: responseUser.user_id || resolvedId,
+    name: responseUser.name || payload.name || "Administrator",
+    email: responseUser.email || payload.email || fallbackEmail,
+    role: responseUser.role || payload.role || "admin",
+    lastLogin: responseUser.lastLogin || payload.lastLogin || "",
+  };
+};
+
 export default function AdminLogin() {
   const [adminData, setAdminData] = useState({
     email: "",
@@ -78,13 +100,7 @@ export default function AdminLogin() {
         alert("Admin successfully logged in");
 
         let accessToken = extractAccessToken(response.data);
-        const adminUser = response.data.user || {
-          id: response.data.id || response.data.adminId || "",
-          name: response.data.name || "Administrator",
-          email: response.data.email || adminData.email,
-          role: response.data.role || "admin",
-          lastLogin: response.data.lastLogin || "",
-        };
+        const adminUser = normalizeAdminUser(response.data, adminData.email);
 
         if (!accessToken) {
           try {
@@ -99,12 +115,7 @@ export default function AdminLogin() {
         }
 
         setAuthSession({ accessToken, user: adminUser });
-
-        if (accessToken) {
-          navigate("/AdminDashboard", { replace: true });
-        } else {
-          alert("Login succeeded, but no access token was returned.");
-        }
+        navigate("/AdminDashboard", { replace: true });
       } else {
         alert("Invalid email or password");
       }

@@ -1,15 +1,49 @@
-import React, { useState } from "react";
-import axios from "axios";
-import API_BASE_URL from "./apiConfig";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import harrierImage from "../pages/images/Harrier.png";
 import { toast } from "react-toastify";
+import api from "../utils/api";
+import { isAuthenticated, setAuthSession } from "../utils/auth";
+
+const extractAccessToken = (payload = {}) =>
+  payload.accessToken || payload.token || payload?.data?.accessToken || "";
+
+const normalizeUser = (payload = {}, fallbackEmail = "") => {
+  const responseUser = payload.user || payload.data?.user || {};
+  const resolvedId =
+    responseUser.id ||
+    responseUser._id ||
+    responseUser.user_id ||
+    payload.id ||
+    payload.user_id ||
+    "";
+
+  return {
+    ...responseUser,
+    id: resolvedId,
+    user_id: responseUser.user_id || resolvedId,
+    name: responseUser.name || payload.name || "User",
+    email: responseUser.email || payload.email || fallbackEmail,
+    role: responseUser.role || payload.role || payload.userRole || "user",
+    lastLogin: responseUser.lastLogin || payload.lastLogin || "",
+  };
+};
 
 function Login() {
-  const [mydata, setData] = useState({});
+  const [mydata, setData] = useState({
+    email: "",
+    password: "",
+  });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAuthenticated()) {
+      navigate("/Dashboard", { replace: true });
+    }
+  }, [navigate]);
 
   const validate = () => {
     const newErrors = {};
@@ -39,10 +73,10 @@ function Login() {
   };
 
   const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
+    setShowPassword((prev) => !prev);
   };
 
-  const submitValue = (event) => {
+  const submitValue = async (event) => {
     event.preventDefault();
 
     if (!validate()) return;
@@ -52,28 +86,36 @@ function Login() {
       password: mydata.password,
     };
 
-    axios
-      .post(`${API_BASE_URL}/login`, data)
-      .then((response) => {
-        if (response.data.flag === "1") {
-          // alert("Successfully logged in");
-          toast.success("Successfully logged in");
-          const name = response.data.name;
-          const id = response.data.id;
-          const role = response.data.role;
+    try {
+      const response = await api.post("/login", data);
 
-          localStorage.setItem("name", name);
-          localStorage.setItem("id", id);
-          localStorage.setItem("role", role);
+      if (response.data.flag === "1") {
+        toast.success("Successfully logged in");
 
-          window.location = "/Dashboard";
-        } else {
-          toast.error("You entered the wrong email ID or password");
+        let accessToken = extractAccessToken(response.data);
+        const user = normalizeUser(response.data, mydata.email);
+
+        if (!accessToken) {
+          try {
+            const refreshResponse = await api.post("/auth/refresh");
+            accessToken = extractAccessToken(refreshResponse.data);
+          } catch (refreshError) {
+            console.error(
+              "Unable to fetch access token after login:",
+              refreshError,
+            );
+          }
         }
-      })
-      .catch((error) => {
-        console.error("There was an error!", error);
-      });
+
+        setAuthSession({ accessToken, user });
+        navigate("/Dashboard", { replace: true });
+      } else {
+        toast.error("You entered the wrong email ID or password");
+      }
+    } catch (error) {
+      console.error("There was an error!", error);
+      toast.error("Login failed. Please try again.");
+    }
   };
 
   return (
@@ -109,6 +151,7 @@ function Login() {
             <input
               type="text"
               name="email"
+              value={mydata.email}
               placeholder="Email"
               onChange={onChange}
               className={`w-full pl-12 pr-4 py-3 bg-white border ${
@@ -128,6 +171,7 @@ function Login() {
             <input
               type={showPassword ? "text" : "password"}
               name="password"
+              value={mydata.password}
               placeholder="Password"
               onChange={onChange}
               className={`w-full pl-12 pr-12 py-3 bg-white border ${

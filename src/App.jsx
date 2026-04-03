@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import Home from "./main/Home";
-import Login from "./auth/Login";
-import Dashboard from "./auth/Dashboard";
+import Login from "./auth/Login.js";
+import Dashboard from "./auth/Dashboard.jsx";
 import Signup from "./auth/Signup";
 import ForgotPassword from "./auth/ForgotPassword";
-import ChangePassword from "./auth/ChangePassword";
-import Profile from "./auth/Profile";
+import ChangePassword from "./auth/ChangePassword.jsx";
+import Profile from "./auth/Profile.jsx";
 import AboutUs from "./AboutUs";
 
 import {

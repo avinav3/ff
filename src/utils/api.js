@@ -23,6 +23,11 @@ const resolvePendingRequests = (token) => {
 const extractAccessToken = (payload = {}) =>
   payload.accessToken || payload.token || payload?.data?.accessToken || "";
 
+const isAuthEndpoint = (url = "") =>
+  ["/login", "/api/admin/login", "/auth/refresh", "/auth/logout"].some((path) =>
+    String(url).includes(path),
+  );
+
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
 
@@ -37,14 +42,14 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const hasStoredSession = Boolean(getStoredUser());
 
-    if (error.response?.status !== 401 || originalRequest?._retry) {
-      return Promise.reject(error);
-    }
-
-    if (originalRequest.url === "/auth/refresh") {
-      clearAuthSession();
-      window.location.replace("/login");
+    if (
+      error.response?.status !== 401 ||
+      originalRequest?._retry ||
+      !hasStoredSession ||
+      isAuthEndpoint(originalRequest?.url)
+    ) {
       return Promise.reject(error);
     }
 

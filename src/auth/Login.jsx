@@ -8,6 +8,27 @@ import { isAuthenticated, setAuthSession } from "../utils/auth";
 const extractAccessToken = (payload = {}) =>
   payload.accessToken || payload.token || payload?.data?.accessToken || "";
 
+const normalizeUser = (payload = {}, fallbackEmail = "") => {
+  const responseUser = payload.user || payload.data?.user || {};
+  const resolvedId =
+    responseUser.id ||
+    responseUser._id ||
+    responseUser.user_id ||
+    payload.id ||
+    payload.user_id ||
+    "";
+
+  return {
+    ...responseUser,
+    id: resolvedId,
+    user_id: responseUser.user_id || resolvedId,
+    name: responseUser.name || payload.name || "User",
+    email: responseUser.email || payload.email || fallbackEmail,
+    role: responseUser.role || payload.role || payload.userRole || "user",
+    lastLogin: responseUser.lastLogin || payload.lastLogin || "",
+  };
+};
+
 function Login() {
   const [mydata, setData] = useState({
     email: "",
@@ -75,14 +96,7 @@ function Login() {
         toast.success("Successfully logged in");
 
         let accessToken = extractAccessToken(response.data);
-        const user = response.data.user || {
-          id: response.data.id || response.data.user_id || "",
-          user_id: response.data.user_id || response.data.id || "",
-          name: response.data.name || "User",
-          email: response.data.email || mydata.email,
-          role: response.data.role || response.data.userRole || "user",
-          lastLogin: response.data.lastLogin || "",
-        };
+        const user = normalizeUser(response.data, mydata.email);
 
         if (!accessToken) {
           try {
@@ -95,11 +109,7 @@ function Login() {
 
         setAuthSession({ accessToken, user });
 
-        if (accessToken) {
-          navigate("/Dashboard", { replace: true });
-        } else {
-          toast.error("Login succeeded, but no access token was returned.");
-        }
+        navigate("/Dashboard", { replace: true });
       } else {
         toast.error("You entered the wrong email ID or password");
       }
