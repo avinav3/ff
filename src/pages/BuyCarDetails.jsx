@@ -19,6 +19,11 @@ import {
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import API_BASE_URL from "../config/apiConfig";
+import {
+  fetchMyFavorites,
+  isFavoritedInList,
+  toggleFavorite,
+} from "../utils/favorites";
 
 export default function CarDetails() {
   const { id } = useParams();
@@ -27,11 +32,18 @@ export default function CarDetails() {
   const [error, setError] = useState(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [downPayment, setDownPayment] = useState(5000);
   const [loanTerm, setLoanTerm] = useState(60);
   const [interestRate, setInterestRate] = useState(3.5);
   const [showBreakdown, setShowBreakdown] = useState(false);
   const navigate = useNavigate();
+
+  const getDisplayValue = (value) => {
+    if (value === null || value === undefined) return "NA";
+    if (typeof value === "string" && value.trim() === "") return "NA";
+    return value;
+  };
 
   useEffect(() => {
     const fetchCarDetails = async () => {
@@ -66,9 +78,9 @@ export default function CarDetails() {
 
         const transformedCar = {
           id: data.listing_id,
-          make: data.make || "NA",
-          location: data.location || "NA",
-          model: data.model || "NA",
+          make: getDisplayValue(data.make),
+          location: getDisplayValue(data.location),
+          model: getDisplayValue(data.model),
           year: data.year || new Date().getFullYear(),
           price: data.price?.$numberDecimal
             ? parseFloat(data.price.$numberDecimal)
@@ -79,12 +91,12 @@ export default function CarDetails() {
             data.images && data.images.length > 0
               ? data.images.map((image) => `${API_BASE_URL}${image.url}`)
               : ["/placeholder-car-image.jpg"],
-          engine: data.engine || "NA",
-          transmission: data.transmission || "NA",
-          fuelType: data.fuelType || "NA",
-          seatingCapacity: data.seatingCapacity || "NA",
-          exteriorColor: data.exteriorColor || "NA",
-          interiorColor: data.interiorColor || "NA",
+          engine: getDisplayValue(data.engine),
+          transmission: getDisplayValue(data.transmission),
+          fuelType: getDisplayValue(data.fuelType),
+          seatingCapacity: getDisplayValue(data.seatingCapacity),
+          exteriorColor: getDisplayValue(data.exteriorColor),
+          interiorColor: getDisplayValue(data.interiorColor),
           certificationReport: data.certificationReport || "NA",
           extraFeatures: {
             gps: parsedExtraFeatures.gps || false,
@@ -107,6 +119,30 @@ export default function CarDetails() {
     if (id) {
       sessionStorage.setItem("currentListingId", id);
     }
+  }, [id]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    // ## Sync the current buy listing with the user's saved favorites.
+    const loadFavoriteState = async () => {
+      try {
+        const favorites = await fetchMyFavorites();
+        if (mounted) {
+          setIsWishlisted(isFavoritedInList(favorites, id, "buy"));
+        }
+      } catch (favoriteError) {
+        console.error("Error loading favorites:", favoriteError);
+      }
+    };
+
+    if (id) {
+      loadFavoriteState();
+    }
+
+    return () => {
+      mounted = false;
+    };
   }, [id]);
 
   const handleProceedToPayment = (carId) => {
@@ -174,6 +210,34 @@ export default function CarDetails() {
         window.location.href
       )}&text=${encodeURIComponent(document.title)}`;
       window.open(shareUrl, "_blank");
+    }
+  };
+
+  const handleFavoriteToggle = async () => {
+    setFavoriteLoading(true);
+
+    try {
+      await toggleFavorite({
+        carId: id,
+        category: "buy",
+        meta: {
+          title: `${car.year} ${car.make} ${car.model}`,
+          price: car.price,
+          location: car.location,
+          image: car.images?.[0] || "",
+        },
+      });
+      setIsWishlisted((current) => !current);
+      toast.success(
+        isWishlisted ? "Removed from favorites." : "Added to favorites.",
+      );
+    } catch (favoriteError) {
+      toast.error(
+        favoriteError.response?.data?.message ||
+          "Unable to update your favorites right now.",
+      );
+    } finally {
+      setFavoriteLoading(false);
     }
   };
 
@@ -259,7 +323,8 @@ export default function CarDetails() {
               </h1>
               <div className="flex space-x-4">
                 <button
-                  onClick={() => setIsWishlisted(!isWishlisted)}
+                  onClick={handleFavoriteToggle}
+                  disabled={favoriteLoading}
                   className="text-gray-600 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition duration-300 transform hover:scale-110"
                 >
                   <Heart

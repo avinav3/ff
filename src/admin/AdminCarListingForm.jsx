@@ -2,31 +2,34 @@ import React, { useState } from "react";
 import axios from "axios";
 import API_BASE_URL from "../config/apiConfig";
 
-const AdminCarListingForm = () => {
-  const [showAddEditModal, setShowAddEditModal] = useState(false);
+const initialFormData = {
+  listing_status: "active",
+  user_id: "",
+  owner: "",
+  RentList: "Rent",
+  make: "",
+  model: "",
+  year: "",
+  mileage: "",
+  price: "",
+  location: "",
+  condition: "Excellent",
+  certified: false,
+  engine: "",
+  transmission: "",
+  fuelType: "",
+  seatingCapacity: "",
+  interiorColor: "",
+  exteriorColor: "",
+  carType: "",
+  vin: "",
+  description: "",
+  images: [],
+};
+
+const AdminCarListingForm = ({ onClose }) => {
   const [formData, setFormData] = useState({
-    listing_status: "active",
-    user_id: "",
-    owner: "",
-    RentList: "Rent",
-    make: "",
-    model: "",
-    year: "",
-    mileage: "",
-    price: "",
-    location: "",
-    condition: "Excellent",
-    certified: false,
-    engine: "",
-    transmission: "",
-    fuelType: "",
-    seatingCapacity: "",
-    interiorColor: "",
-    exteriorColor: "",
-    carType: "",
-    vin: "",
-    description: "",
-    images: [],
+    ...initialFormData,
   });
   const [selectedFile, setSelectedFile] = useState(null);
 
@@ -64,29 +67,9 @@ const AdminCarListingForm = () => {
       alert("Listing added successfully!");
 
       // Optionally, clear the form after successful submission
-      setFormData({
-        listing_status: "active",
-        RentList: "Rent",
-        make: "",
-        model: "",
-        year: "",
-        mileage: "",
-        price: "",
-        location: "",
-        condition: "Excellent",
-        certified: false,
-        engine: "",
-        transmission: "",
-        fuelType: "",
-        seatingCapacity: "",
-        interiorColor: "",
-        exteriorColor: "",
-        carType: "",
-        vin: "",
-        description: "",
-        images: [],
-      });
+      setFormData({ ...initialFormData });
       setSelectedFile(null); // Clear selected file
+      onClose?.();
     } catch (error) {
       console.error("Error adding listing:", error.response || error.message);
       alert("Error adding listing");
@@ -165,6 +148,69 @@ const AdminCarListingForm = () => {
         </div>
 
         {/* Mileage and Price */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+            {/* ## Location is saved with the exact backend field name. */}
+            <label className="block text-gray-700">Location</label>
+            <input
+              type="text"
+              name="location"
+              value={formData.location}
+              onChange={handleInputChange}
+              className="w-full p-3 border border-gray-300 rounded-lg"
+              placeholder="Car location"
+            />
+          </div>
+          <div>
+            <label className="block text-gray-700">Engine</label>
+            <input
+              type="text"
+              name="engine"
+              value={formData.engine}
+              onChange={handleInputChange}
+              className="w-full p-3 border border-gray-300 rounded-lg"
+              placeholder="Engine details"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div>
+            <label className="block text-gray-700">Seating Capacity</label>
+            <input
+              type="number"
+              min="1"
+              name="seatingCapacity"
+              value={formData.seatingCapacity}
+              onChange={handleInputChange}
+              className="w-full p-3 border border-gray-300 rounded-lg"
+              placeholder="Seats"
+            />
+          </div>
+          <div>
+            <label className="block text-gray-700">Exterior Color</label>
+            <input
+              type="text"
+              name="exteriorColor"
+              value={formData.exteriorColor}
+              onChange={handleInputChange}
+              className="w-full p-3 border border-gray-300 rounded-lg"
+              placeholder="Exterior color"
+            />
+          </div>
+          <div>
+            <label className="block text-gray-700">Interior Color</label>
+            <input
+              type="text"
+              name="interiorColor"
+              value={formData.interiorColor}
+              onChange={handleInputChange}
+              className="w-full p-3 border border-gray-300 rounded-lg"
+              placeholder="Interior color"
+            />
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="block text-gray-700">Mileage</label>

@@ -18,6 +18,7 @@ import {
 import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
 import TermsAndConditions from "../legal/terms&conditions";
 import API_BASE_URL from "../config/apiConfig";
+import { fetchMyFavorites, isFavoritedInList, toggleFavorite } from "../utils/favorites";
 
 export default function RentCarDetails() {
   const navigate = useNavigate();
@@ -31,6 +32,7 @@ export default function RentCarDetails() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [showBreakdown, setShowBreakdown] = useState(false);
 
@@ -51,6 +53,12 @@ export default function RentCarDetails() {
     weekly: 0,
     monthly: 0,
   });
+
+  const getDisplayValue = (value) => {
+    if (value === null || value === undefined) return "NA";
+    if (typeof value === "string" && value.trim() === "") return "NA";
+    return value;
+  };
 
   const toggleBreakdown = () => {
     setShowBreakdown(!showBreakdown);
@@ -84,8 +92,8 @@ export default function RentCarDetails() {
 
         const transformedCar = {
           id: data.listing_id,
-          make: data.make || "NA",
-          model: data.model || "NA",
+          make: getDisplayValue(data.make),
+          model: getDisplayValue(data.model),
           year: data.year || new Date().getFullYear(),
           mileage: data.mileage || 0,
           carType: data.carType || "NA",
@@ -93,17 +101,17 @@ export default function RentCarDetails() {
             data.images && data.images.length > 0
               ? data.images.map((image) => `${API_BASE_URL}${image.url}`)
               : ["/placeholder-car-image.jpg"],
-          engine: data.engine || "NA",
-          transmission: data.transmission || "NA",
-          fuelType: data.fuelType || "NA",
-          seatingCapacity: data.seatingCapacity || "NA",
-          exteriorColor: data.exteriorColor || "NA",
-          interiorColor: data.interiorColor || "NA",
+          engine: getDisplayValue(data.engine),
+          transmission: getDisplayValue(data.transmission),
+          fuelType: getDisplayValue(data.fuelType),
+          seatingCapacity: getDisplayValue(data.seatingCapacity),
+          exteriorColor: getDisplayValue(data.exteriorColor),
+          interiorColor: getDisplayValue(data.interiorColor),
           extraFeatures: data.extraFeatures || {},
           price: data.price?.$numberDecimal
             ? parseFloat(data.price.$numberDecimal)
             : 0,
-          location: data.location || "NA",
+          location: getDisplayValue(data.location),
           extraFeatures: {
             gps: data.extraFeatures?.gps || false,
             sunroof: data.extraFeatures?.sunroof || false,
@@ -126,6 +134,30 @@ export default function RentCarDetails() {
     };
 
     fetchCarDetails();
+  }, [id]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    // ## Sync the current rent listing with the user's saved favorites.
+    const loadFavoriteState = async () => {
+      try {
+        const favorites = await fetchMyFavorites();
+        if (mounted) {
+          setIsWishlisted(isFavoritedInList(favorites, id, "rent"));
+        }
+      } catch (favoriteError) {
+        console.error("Error loading favorites:", favoriteError);
+      }
+    };
+
+    if (id) {
+      loadFavoriteState();
+    }
+
+    return () => {
+      mounted = false;
+    };
   }, [id]);
 
   const handleProceedToPayment = (carId) => {
@@ -198,6 +230,34 @@ export default function RentCarDetails() {
     }
   };
 
+  const handleFavoriteToggle = async () => {
+    setFavoriteLoading(true);
+
+    try {
+      await toggleFavorite({
+        carId: id,
+        category: "rent",
+        meta: {
+          title: `${car.year} ${car.make} ${car.model}`,
+          price: car.price,
+          location: car.location,
+          image: car.images?.[0] || "",
+        },
+      });
+      setIsWishlisted((current) => !current);
+      toast.success(
+        isWishlisted ? "Removed from favorites." : "Added to favorites.",
+      );
+    } catch (favoriteError) {
+      toast.error(
+        favoriteError.response?.data?.message ||
+          "Unable to update your favorites right now.",
+      );
+    } finally {
+      setFavoriteLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background dark:bg-gray-900 flex justify-center">
       <main className="container max-w-[88%] px-4 py-8">
@@ -248,7 +308,8 @@ export default function RentCarDetails() {
               </h1>
               <div className="flex space-x-4">
                 <button
-                  onClick={() => setIsWishlisted(!isWishlisted)}
+                  onClick={handleFavoriteToggle}
+                  disabled={favoriteLoading}
                   className="text-gray-600 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition duration-300 transform hover:scale-110"
                 >
                   <Heart

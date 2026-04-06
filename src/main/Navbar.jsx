@@ -24,6 +24,11 @@ import {
 import { getStoredUser, isAuthenticated as hasAuthSession } from "../utils/auth";
 import logout from "../utils/logout";
 
+const getAvatarFallback = (name = "User") =>
+  `https://ui-avatars.com/api/?name=${encodeURIComponent(
+    name || "User",
+  )}&background=111827&color=ffffff&size=160`;
+
 function Navbar() {
   const navigate = useNavigate();
 
@@ -47,6 +52,7 @@ function Navbar() {
 
     setUserData({
       name: storedUser?.name || "User",
+      profileImage: storedUser?.profileImage || "",
     });
     setRole(storedUser?.role || null);
     setIsAuthenticated(hasAuthSession());
@@ -363,15 +369,38 @@ function Navbar() {
                     className="group w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 via-yellow-400 to-amber-500 flex items-center justify-center text-white font-semibold hover:scale-110 transition-all duration-300 hover:rotate-12 border-2 border-white shadow-xl"
                     aria-label="Profile menu"
                   >
-                    <CircleUserRound className="h-6 w-6" />
+                    {userData.profileImage ? (
+                      <img
+                        src={userData.profileImage}
+                        alt={userData.name || "User"}
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <CircleUserRound className="h-6 w-6" />
+                    )}
                   </button>
 
                   {showProfileMenu && (
                     <div className="absolute right-0 mt-3 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-amber-200 dark:border-amber-700/50 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                       <div className="p-4 border-b border-amber-200 dark:border-amber-700/50 bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-950/50 dark:to-yellow-950/30">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={userData.profileImage || getAvatarFallback(userData.name)}
+                            alt={userData.name || "User"}
+                            onError={(event) => {
+                              event.currentTarget.src = getAvatarFallback(userData.name);
+                            }}
+                            className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
+                          />
+                          <div className="min-w-0">
                         <p className="font-bold text-gray-900 dark:text-white truncate">
                           {userData.name || "User"}
                         </p>
+                          </div>
+                        </div>
                       </div>
 
                       <div className="py-2">
@@ -380,7 +409,14 @@ function Navbar() {
                           className="flex items-center space-x-3 px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition-colors duration-200 group"
                           onClick={() => setShowProfileMenu(false)}
                         >
-                          <CircleUserRound className="h-5 w-5 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform duration-200" />
+                          <img
+                            src={userData.profileImage || getAvatarFallback(userData.name)}
+                            alt={userData.name || "User"}
+                            onError={(event) => {
+                              event.currentTarget.src = getAvatarFallback(userData.name);
+                            }}
+                            className="h-5 w-5 rounded-full object-cover"
+                          />
                           <span className="font-medium">View Profile</span>
                         </a>
 

@@ -40,10 +40,15 @@ function CarManagement() {
     model: "",
     year: "",
     price: "",
+    location: "",
+    engine: "",
     carType: "Select Category",
     mileage: "",
     fuelType: "Select Fuel Type",
     transmission: "Select Transmission",
+    seatingCapacity: "",
+    exteriorColor: "",
+    interiorColor: "",
     listing_status: "NA",
   });
 
@@ -124,10 +129,15 @@ function CarManagement() {
         model: response.data.model || "",
         year: response.data.year?.toString() || "",
         price: response.data.price?.$numberDecimal?.toString() || "",
+        location: response.data.location || "",
+        engine: response.data.engine || "",
         carType: response.data.carType || "Select Category",
         mileage: response.data.mileage?.toString() || "",
         fuelType: response.data.fuelType || "Select Fuel Type",
         transmission: response.data.transmission || "Select Transmission",
+        seatingCapacity: response.data.seatingCapacity?.toString() || "",
+        exteriorColor: response.data.exteriorColor || "",
+        interiorColor: response.data.interiorColor || "",
         listing_status: response.data.listing_status || "NA",
       });
       setShowAddEditModal(true);
@@ -225,10 +235,15 @@ function CarManagement() {
       model: "",
       year: "",
       price: "",
+      location: "",
+      engine: "",
       carType: "Select Category",
       mileage: "",
       fuelType: "Select Fuel Type",
       transmission: "Select Transmission",
+      seatingCapacity: "",
+      exteriorColor: "",
+      interiorColor: "",
       listing_status: "NA",
     });
   };
@@ -662,6 +677,37 @@ function CarManagement() {
                   <div className="flex space-x-4">
                     <div className="flex-1">
                       <label className="block text-sm font-medium text-gray-700">
+                        Location
+                      </label>
+                      <input
+                        type="text"
+                        name="location"
+                        value={formData.location}
+                        onChange={(e) =>
+                          setFormData({ ...formData, location: e.target.value })
+                        }
+                        className="p-2 border rounded w-full"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Engine
+                      </label>
+                      <input
+                        type="text"
+                        name="engine"
+                        value={formData.engine}
+                        onChange={(e) =>
+                          setFormData({ ...formData, engine: e.target.value })
+                        }
+                        className="p-2 border rounded w-full"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex space-x-4">
+                    <div className="flex-1">
+                      <label className="block text-sm font-medium text-gray-700">
                         Status
                       </label>
                       <select
@@ -680,6 +726,61 @@ function CarManagement() {
                         <option value="Sold">Sold</option>
                         <option value="Rented">Rented</option>
                       </select>
+                    </div>
+                    <div className="flex-1">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Seating Capacity
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        name="seatingCapacity"
+                        value={formData.seatingCapacity}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            seatingCapacity: e.target.value,
+                          })
+                        }
+                        className="p-2 border rounded w-full"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex space-x-4">
+                    <div className="flex-1">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Exterior Color
+                      </label>
+                      <input
+                        type="text"
+                        name="exteriorColor"
+                        value={formData.exteriorColor}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            exteriorColor: e.target.value,
+                          })
+                        }
+                        className="p-2 border rounded w-full"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Interior Color
+                      </label>
+                      <input
+                        type="text"
+                        name="interiorColor"
+                        value={formData.interiorColor}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            interiorColor: e.target.value,
+                          })
+                        }
+                        className="p-2 border rounded w-full"
+                      />
                     </div>
                   </div>
 
@@ -774,6 +875,26 @@ function CarManagement() {
                   <div>
                     <h3 className="text-lg font-semibold">Transmission:</h3>
                     <p>{selectedListing.transmission}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold">Location:</h3>
+                    <p>{selectedListing.location || "N/A"}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold">Engine:</h3>
+                    <p>{selectedListing.engine || "N/A"}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold">Seating Capacity:</h3>
+                    <p>{selectedListing.seatingCapacity || "N/A"}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold">Exterior Color:</h3>
+                    <p>{selectedListing.exteriorColor || "N/A"}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold">Interior Color:</h3>
+                    <p>{selectedListing.interiorColor || "N/A"}</p>
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold">Status:</h3>

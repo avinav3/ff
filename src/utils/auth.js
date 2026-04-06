@@ -24,6 +24,14 @@ const normalizeStoredUser = (user = {}) => {
     email: user.email || "",
     role: user.role || "",
     lastLogin: user.lastLogin || "",
+    profileImage:
+      user.profileImage ||
+      user.profileImageUrl ||
+      user.avatar ||
+      user.avatarUrl ||
+      user.image ||
+      user.imageUrl ||
+      "",
   };
 };
 

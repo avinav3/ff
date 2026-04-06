@@ -36,6 +36,7 @@ import { ArrowBigUpDash } from "lucide-react";
 import BookServicing from "./pages/BookServicing";
 import ViewServiceBookings from "./pages/ViewServiceBookings";
 import NotificationPage from "./pages/NotificationPage";
+import Favorites from "./pages/Favorites";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ContactUs from "./ContactUs";
@@ -143,6 +144,7 @@ function App() {
               element={<ViewServiceBookings />}
             />
             <Route path="/Notification" element={<NotificationPage />} />
+            <Route path="/favorites" element={<Favorites />} />
             <Route path="/auction-car/:id" element={<AuctionCarDetails />} />
             <Route path="/buy-car/:id" element={<BuyCarDetails />} />
             <Route path="/buy-car-details/:id" element={<BuyCarDetails />} />
