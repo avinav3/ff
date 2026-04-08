@@ -21,10 +21,16 @@ const resolvePendingRequests = (token) => {
 };
 
 const extractAccessToken = (payload = {}) =>
-  payload.accessToken || payload.token || payload?.data?.accessToken || "";
+  payload.accessToken ||
+  payload.token ||
+  payload.access_token ||
+  payload?.data?.accessToken ||
+  payload?.data?.token ||
+  payload?.data?.access_token ||
+  "";
 
 const isAuthEndpoint = (url = "") =>
-  ["/login", "/api/admin/login", "/auth/refresh", "/auth/logout"].some((path) =>
+  ["/login", "/api/admin/login", "/api/admin/admin/login", "/auth/refresh", "/auth/logout"].some((path) =>
     String(url).includes(path),
   );
 

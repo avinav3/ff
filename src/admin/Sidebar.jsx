@@ -28,6 +28,12 @@ const menuItems = [
     icon: "💳",
     desc: "Transactions",
   },
+  {
+    name: "Messages",
+    path: "/messages",
+    icon: "�",
+    desc: "Communication",
+  },
 ];
 
 export default function Sidebar() {

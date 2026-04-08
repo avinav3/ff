@@ -1,16 +1,18 @@
 import React, { useState } from "react";
-import axios from "axios";
 import API_BASE_URL from "./apiConfig";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, Mail, Lock, User } from "lucide-react";
 import TermsAndConditions from "../legal/terms&conditions";
 import PrivacyPolicy from "../legal/privacy policy";
 import harrierImage from "../pages/images/Harrier.png";
+import api from "../utils/api";
 
 function Signup() {
   const [mydata, myDataUpdate] = React.useState({});
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
@@ -32,6 +34,7 @@ function Signup() {
       newErrors.password = "Password should be at least 6 characters";
 
     setErrors(newErrors);
+    setSubmitError("");
     return Object.keys(newErrors).length === 0;
   };
 
@@ -45,34 +48,47 @@ function Signup() {
       ...prevErrors,
       [event.target.name]: "",
     }));
+    setSubmitError("");
   };
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
 
-  const submitValue = (event) => {
+  const submitValue = async (event) => {
     event.preventDefault();
 
-    if (!validate()) return;
+    if (!validate() || isSubmitting) return;
 
     const data = {
       name: mydata.name,
-      email: mydata.email,
-      mobileno: mydata.mobile,
+      email: mydata.email?.trim(),
+      mobile: mydata.mobile?.trim(),
+      mobileno: mydata.mobile?.trim(),
       password: mydata.password,
     };
 
-    axios
-      .post(`${API_BASE_URL}/register`, data)
-      .then(function (response) {
-        const msg = response.data.message;
-        alert(msg);
-        window.location = "/login";
-      })
-      .catch(function (error) {
-        console.error("There was an error!", error);
+    setIsSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const response = await api.post("/register", data, {
+        baseURL: API_BASE_URL,
       });
+      const msg = response.data?.message || "Account created successfully.";
+      alert(msg);
+      window.location = "/login";
+    } catch (error) {
+      console.error("There was an error!", error);
+      setSubmitError(
+        error.response?.data?.message ||
+          (error.response?.status === 500
+            ? "The server could not complete registration. Please try a different email or mobile number, or try again later."
+            : "Unable to create your account right now.")
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const openTerms = () => setIsTermsOpen(true);
@@ -252,10 +268,17 @@ function Signup() {
           {/* SUBMIT */}
           <button
             type="submit"
-            className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium transition-all"
+            disabled={isSubmitting}
+            className="w-full py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium transition-all disabled:bg-gray-400"
           >
-            Create Account
+            {isSubmitting ? "Creating Account..." : "Create Account"}
           </button>
+
+          {submitError && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+              {submitError}
+            </div>
+          )}
 
           <p className="text-center text-sm text-gray-600 mt-4">
             Already have an account?{" "}

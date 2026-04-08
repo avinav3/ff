@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Search,
   Filter,
@@ -7,15 +8,14 @@ import {
   AlertCircle,
   Trash2,
   X,
-  Calendar,
-  UserCheck,
-  ChevronDown,
+  MessageSquare,
   RefreshCcw,
 } from "lucide-react";
 import Sidebar from "./Sidebar";
 import api from "../utils/api";
 
 function UserManagement() {
+  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -178,6 +178,24 @@ function UserManagement() {
       lastLoginAfter: "",
       sortBy: "name",
       sortOrder: "asc",
+    });
+  };
+
+  const handleMessageUser = (user) => {
+    if (!user?._id && !user?.id) {
+      return;
+    }
+
+    navigate("/messages", {
+      state: {
+        selectedUser: {
+          _id: user._id || user.id || user.user_id,
+          id: user._id || user.id || user.user_id,
+          user_id: user._id || user.id || user.user_id,
+          name: user.name || user.email || "Customer",
+          email: user.email || "",
+        },
+      },
     });
   };
 
@@ -372,6 +390,13 @@ function UserManagement() {
                       >
                         <Trash2 size={16} />
                       </button>
+                      <button
+                        onClick={() => handleMessageUser(user)}
+                        className="text-indigo-500 hover:text-indigo-700"
+                        title="Message user"
+                      >
+                        <MessageSquare size={16} />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -424,6 +449,15 @@ function UserManagement() {
                 <p>
                   <strong>Created on:</strong> {selectedUser.createdAt}
                 </p>
+              </div>
+              <div className="mt-6 flex justify-end">
+                <button
+                  onClick={() => handleMessageUser(selectedUser)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+                >
+                  <MessageSquare size={16} />
+                  Message User
+                </button>
               </div>
             </div>
           </div>

@@ -4,7 +4,13 @@ import api from "../utils/api";
 import { isAdmin, setAuthSession } from "../utils/auth";
 
 const extractAccessToken = (payload = {}) =>
-  payload.accessToken || payload.token || payload?.data?.accessToken || "";
+  payload.accessToken ||
+  payload.token ||
+  payload.access_token ||
+  payload?.data?.accessToken ||
+  payload?.data?.token ||
+  payload?.data?.access_token ||
+  "";
 
 const normalizeAdminUser = (payload = {}, fallbackEmail = "") => {
   const responseUser = payload.user || payload.data?.user || {};
@@ -94,7 +100,13 @@ export default function AdminLogin() {
     if (!validate()) return;
 
     try {
-      const response = await api.post("/api/admin/login", adminData);
+      let response;
+
+      try {
+        response = await api.post("/api/admin/admin/login", adminData);
+      } catch (primaryError) {
+        response = await api.post("/api/admin/login", adminData);
+      }
 
       if (response.data.flag === "1") {
         alert("Admin successfully logged in");
@@ -121,7 +133,9 @@ export default function AdminLogin() {
       }
     } catch (error) {
       console.error("There was an error!", error);
-      alert("An error occurred during login");
+      alert(
+        error.response?.data?.message || "An error occurred during admin login",
+      );
     }
   };
 

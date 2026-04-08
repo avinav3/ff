@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import axios from "axios";
 // import API_BASE_URL from './apiConfig';
 import API_BASE_URL from '../config/apiConfig';
 import { Link, useNavigate } from "react-router-dom";
@@ -8,11 +7,13 @@ import TermsAndConditions from '../legal/terms&conditions';
 import PrivacyPolicy from '../legal/privacy policy';
 import { useEffect } from "react"; // For checking localStorage on component mount
 import { toast } from 'react-toastify';
+import api from "../utils/api";
 
 function Signup() {
   const [mydata, myDataUpdate] = React.useState({});
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false); // State to toggle password visibility
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -51,25 +52,34 @@ function Signup() {
   const submitValue = (event) => {
     event.preventDefault();
 
-    if (!validate()) return; // If validation fails, stop form submission
+    if (!validate() || isSubmitting) return; // If validation fails, stop form submission
 
     const data = {
       name: mydata.name,
-      email: mydata.email,
-      mobileno: mydata.mobile,
+      email: mydata.email?.trim(),
+      mobile: mydata.mobile?.trim(),
+      mobileno: mydata.mobile?.trim(),
       password: mydata.password,
     };
 
-    axios.post(`${API_BASE_URL}/register`, data)
+    setIsSubmitting(true);
+
+    api.post("/register", data, { baseURL: API_BASE_URL })
       .then(function (response) {
-        console.log(response);
-        const msg = response.data.message;
+        const msg = response.data?.message || "Account created successfully.";
         toast.success(msg);
         window.location = '/login';
       })
       .catch(function (error) {
-        // console.error('There was an error!', error);
-        toast.error("Registration failed. Email might already be in use.")
+        toast.error(
+          error.response?.data?.message ||
+          (error.response?.status === 500
+            ? "The server could not complete registration. Please try a different email or mobile number, or try again later."
+            : "Registration failed. Please try again.")
+        );
+      })
+      .finally(function () {
+        setIsSubmitting(false);
       });
 
   };
@@ -126,8 +136,8 @@ function Signup() {
           <TermsAndConditions isOpen={isTermsOpen} onClose={closeTerms} />
           <PrivacyPolicy isOpen={isPrivacyOpen} onClose={closePrivacy} />
 
-          <button type="submit" className="w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition-colors">
-            Create Account
+          <button type="submit" disabled={isSubmitting} className="w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition-colors disabled:bg-gray-400">
+            {isSubmitting ? "Creating Account..." : "Create Account"}
           </button>
 
           <div className="text-center">

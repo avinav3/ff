@@ -22,6 +22,8 @@ import BuyCarDetails from "./pages/BuyCarDetails";
 import RentCarDetails from "./pages/RentCarDetails";
 import ListCar from "./pages/ListCar";
 import Payment from "./pages/Payment";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentFailure from "./pages/PaymentFailure";
 import ComingSoon from "./ComingSoon";
 import AuctionCarDetails from "./pages/AuctionCarDetails";
 import AdminDashboard from "./admin/AdminDashboard";
@@ -43,6 +45,8 @@ import ContactUs from "./ContactUs";
 import PublicRoute from "./route/publicRoute";
 import ProtectedRoute from "./route/protectedRoute";
 import AdminRoute from "./route/adminRoute";
+import CustomerChat from "./message/CustomerChat.jsx";
+import MainLayout from "./message/index.jsx";
 
 function App() {
   const [loading, setLoading] = useState(true);
@@ -121,6 +125,8 @@ function App() {
           <Route path="/Contact" element={<ContactUs />} />
           <Route path="/ComingSoon" element={<ComingSoon />} />
           <Route path="/ForgotPassword" element={<ForgotPassword />} />
+          <Route path="/payment-success" element={<PaymentSuccess />} />
+          <Route path="/payment-failure" element={<PaymentFailure />} />
 
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<Login />} />
@@ -150,6 +156,7 @@ function App() {
             <Route path="/buy-car-details/:id" element={<BuyCarDetails />} />
             <Route path="/rent-car/:id" element={<RentCarDetails />} />
             <Route path="/payment/:id" element={<Payment />} />
+            <Route path="/customerchat" element={<CustomerChat />} />
           </Route>
 
           <Route element={<AdminRoute />}>
@@ -159,6 +166,7 @@ function App() {
             <Route path="/PaymentManagement" element={<PaymentManagement />} />
             <Route path="/UserManagement" element={<UserManagement />} />
             <Route path="/ReportDesign" element={<ReportDesign />} />
+            <Route path="/messages" element={<MainLayout />} />
           </Route>
 
           <Route path="/*" element={<Error />} />

@@ -7,6 +7,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
 import Footers from "./Footers";
 import FaqTestimonials from "./Faq_Testemonials";
 import FeaturedListings from "./FeaturedListings";
+import CustomerChat from "../message/CustomerChat";
 
 export default function Home() {
   return (
@@ -123,6 +124,9 @@ export default function Home() {
 
         <FaqTestimonials />
       </main>
+      <div className=" z-20">
+        <CustomerChat />
+      </div>
       <Footers />
     </div>
   );
