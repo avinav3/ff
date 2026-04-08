@@ -377,14 +377,14 @@ export default function Payment() {
             </h1>
             <div className="text-center mb-8">
               <p className="text-4xl font-bold text-green-600">
-                ₹{totalPrice.toFixed(2)}
+                NPR {totalPrice.toFixed(2)}
               </p>
               <p className="text-sm text-gray-500 mt-1">
                 Total Price (Including {(taxRate * 100).toFixed(0)}% tax and
                 registration)
               </p>
               <p className="text-2xl font-semibold text-black mt-4">
-                ₹{bookingPrice.toFixed(2)}
+                NPR {bookingPrice.toFixed(2)}
               </p>
               <p className="text-sm text-gray-500 mt-1">
                 Booking Amount (25% of base price)
@@ -647,7 +647,7 @@ export default function Payment() {
               We will get back to you soon!
             </p>
             <p className="mt-4 text-sm text-gray-500">
-              Your payment of ₹{bookingPrice.toFixed(2)} has been successfully
+              Your payment of NPR {bookingPrice.toFixed(2)} has been successfully
               processed.
             </p>
             <p className="mt-2 text-sm text-gray-500">

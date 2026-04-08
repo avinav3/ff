@@ -563,7 +563,7 @@ export default function CarExplore() {
                         ? "Price Range Per Day"
                         : "Price Range"}
                       <span className="float-right">
-                        ₹{priceRange[1].toLocaleString()}
+                        NPR {priceRange[1].toLocaleString()}
                       </span>
                     </label>
                     <input
@@ -579,8 +579,8 @@ export default function CarExplore() {
                       className="h-2 w-full cursor-pointer appearance-none rounded-full bg-gray-200"
                     />
                     <div className="mt-1 flex justify-between text-xs text-gray-500 dark:text-gray-400">
-                      <span>₹0</span>
-                      <span>₹10,000,000+</span>
+                      <span>NPR 0</span>
+                      <span>NPR 10,000,000+</span>
                     </div>
                   </div>
 
@@ -849,7 +849,7 @@ export default function CarExplore() {
 
                     <div className="mt-auto">
                       <p className="mt-4 text-xl font-bold text-black dark:text-white">
-                        ₹{car.price.toLocaleString()}
+                        NPR {car.price.toLocaleString()}
                         {marketplaceMode === "rent" && (
                           <span className="text-sm font-normal">/Day</span>
                         )}

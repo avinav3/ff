@@ -338,7 +338,7 @@ function BookingManagement() {
               {/* Payment Range Filter */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-700">
-                  Payment Range (₹)
+                  Payment Range (NPR)
                 </label>
                 <div className="flex space-x-2">
                   <input
@@ -515,10 +515,10 @@ function BookingManagement() {
                       {listing.userDetails?.name || "N/A"}
                     </td>
                     <td className="py-2 px-4 border-b">
-                      ₹{listing.total_price?.toLocaleString() || "N/A"}
+                      NPR {listing.total_price?.toLocaleString() || "N/A"}
                     </td>
                     <td className="py-2 px-4 border-b">
-                      ₹{listing.paid_price?.toLocaleString() || "N/A"}
+                      NPR {listing.paid_price?.toLocaleString() || "N/A"}
                     </td>
                     <td className="py-2 px-4 border-b">
                       <span
@@ -786,11 +786,11 @@ function BookingManagement() {
                 <div>
                   <h3 className="font-semibold">Payment Details</h3>
                   <p>
-                    Total Price: ₹
+                    Total Price: NPR 
                     {selectedListing.total_price?.toLocaleString()}
                   </p>
                   <p>
-                    Paid Amount: ₹{selectedListing.paid_price?.toLocaleString()}
+                    Paid Amount: NPR {selectedListing.paid_price?.toLocaleString()}
                   </p>
                   <p>Transaction ID: {selectedListing.transaction_id}</p>
                   <p>Payment Status: {selectedListing.payment_status}</p>

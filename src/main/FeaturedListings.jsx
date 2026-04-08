@@ -33,7 +33,7 @@ function FeaturedListings() {
             type: `${car.carType} • ${car.transmission || "Unknown"} • ${
               car.fuelType || "Unknown"
             }`,
-            price: `₹${parseFloat(
+            price: `NPR ${parseFloat(
               car.price?.$numberDecimal || 0
             ).toLocaleString()}`,
             image: car.images?.[0]?.url
@@ -55,7 +55,7 @@ function FeaturedListings() {
             type: `${car.carType} • ${car.transmission || "Unknown"} • ${
               car.fuelType || "Unknown"
             }`,
-            price: `₹${parseFloat(
+            price: `NPR ${parseFloat(
               car.price?.$numberDecimal || 0
             ).toLocaleString()}/month`,
             image: car.images?.[0]?.url
@@ -82,7 +82,7 @@ function FeaturedListings() {
             type: `${car.carType} • ${car.transmission || "Unknown"} • ${
               car.fuelType || "Unknown"
             }`,
-            price: `Starting at ₹${parseFloat(
+            price: `Starting at NPR ${parseFloat(
               car.price?.$numberDecimal || 0
             ).toLocaleString()}`,
             image: car.images?.[0]?.url

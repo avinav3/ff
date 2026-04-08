@@ -29,6 +29,30 @@ const getPaymentState = (responseData = {}) => {
   return "failed";
 };
 
+const getCallbackPaymentState = (searchParams) => {
+  const paymentStatus = String(searchParams.get("paymentStatus") || "").toUpperCase();
+  const khaltiStatus = String(
+    searchParams.get("khaltiStatus") || searchParams.get("status") || "",
+  ).toUpperCase();
+
+  if (paymentStatus === "PAID" || khaltiStatus === "COMPLETED") {
+    return "success";
+  }
+
+  if (["PENDING", "INITIATED"].includes(khaltiStatus)) {
+    return "pending";
+  }
+
+  if (
+    ["USER CANCELED", "FAILED", "EXPIRED", "CANCELLED"].includes(khaltiStatus) ||
+    paymentStatus === "FAILED"
+  ) {
+    return "failed";
+  }
+
+  return null;
+};
+
 export default function PaymentSuccess() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -41,11 +65,36 @@ export default function PaymentSuccess() {
     [searchParams],
   );
   const paymentContext = useMemo(() => getStoredKhaltiContext(), []);
+  const callbackState = useMemo(
+    () => getCallbackPaymentState(searchParams),
+    [searchParams],
+  );
 
   useEffect(() => {
     let mounted = true;
 
     const verifyPayment = async () => {
+      if (callbackState === "success") {
+        if (mounted) {
+          setVerificationState("success");
+          setMessage(
+            "Your booking has been completed successfully. Redirecting you to the home page...",
+          );
+          clearStoredKhaltiContext();
+          setLoading(false);
+        }
+        return;
+      }
+
+      if (callbackState === "failed") {
+        if (mounted) {
+          setVerificationState("failed");
+          setMessage("Your payment was not completed successfully.");
+          setLoading(false);
+        }
+        return;
+      }
+
       if (!redirectPayload.pidx) {
         if (mounted) {
           setVerificationState("failed");
@@ -117,13 +166,21 @@ export default function PaymentSuccess() {
         }
       } catch (error) {
         if (mounted) {
-          setVerificationState("failed");
-          setMessage(
-            getKhaltiUserFacingError(
-              error,
-              "We could not verify your Khalti payment right now.",
-            ),
-          );
+          if (callbackState === "success") {
+            setVerificationState("success");
+            setMessage(
+              "Your booking has been completed successfully. Redirecting you to the home page...",
+            );
+            clearStoredKhaltiContext();
+          } else {
+            setVerificationState("failed");
+            setMessage(
+              getKhaltiUserFacingError(
+                error,
+                "We could not verify your Khalti payment right now.",
+              ),
+            );
+          }
         }
       } finally {
         if (mounted) {
@@ -138,11 +195,26 @@ export default function PaymentSuccess() {
       mounted = false;
     };
   }, [
+    callbackState,
     paymentContext?.bookingId,
     paymentContext?.listingId,
     paymentContext?.orderId,
     redirectPayload,
   ]);
+
+  useEffect(() => {
+    if (verificationState !== "success") {
+      return undefined;
+    }
+
+    const redirectTimer = window.setTimeout(() => {
+      navigate("/");
+    }, 3500);
+
+    return () => {
+      window.clearTimeout(redirectTimer);
+    };
+  }, [navigate, verificationState]);
 
   const retryPath = paymentContext?.listingId
     ? `/payment/${paymentContext.listingId}`
@@ -175,7 +247,7 @@ export default function PaymentSuccess() {
           {loading
             ? "Verifying Payment"
             : verificationState === "success"
-              ? "Payment Confirmed"
+              ? "Booking Successful"
               : verificationState === "pending"
                 ? "Payment Pending"
                 : "Payment Verification Failed"}
@@ -198,10 +270,10 @@ export default function PaymentSuccess() {
           {verificationState === "success" ? (
             <>
               <button
-                onClick={() => navigate("/Dashboard")}
+                onClick={() => navigate("/")}
                 className="rounded-xl bg-black px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-gray-800"
               >
-                Go to Dashboard
+                Go to Home
               </button>
               <Link
                 to="/"

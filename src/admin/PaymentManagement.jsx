@@ -242,7 +242,7 @@ function PaymentManagement() {
                   <td className="py-2 px-4 border-b">{transaction.user_id || 'N/A'}</td>
                   {/* <td className="py-2 px-4 border-b">{transaction.car_id || 'N/A'}</td> */}
                   <td className="py-2 px-4 border-b">
-                    ₹{transaction.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    NPR {transaction.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
                   <td className="py-2 px-4 border-b">{transaction.payment_method || 'N/A'}</td>
                   <td className="py-2 px-4 border-b">{formatDate(transaction.date_of_payment)}</td>
@@ -301,7 +301,7 @@ function PaymentManagement() {
                 <p><strong>Transaction ID:</strong> {selectedTransaction.transaction_id}</p>
                 <p><strong>User ID:</strong> {selectedTransaction.user_id || 'N/A'}</p>
                 <p><strong>Car ID:</strong> {selectedTransaction.car_id || 'N/A'}</p>
-                <p><strong>Amount:</strong> ₹{selectedTransaction.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                <p><strong>Amount:</strong> NPR {selectedTransaction.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 <p><strong>Payment Method:</strong> {selectedTransaction.payment_method || 'N/A'}</p>
                 <p><strong>Date:</strong> {formatDate(selectedTransaction.date_of_payment)}</p>
                 <p><strong>Status:</strong>

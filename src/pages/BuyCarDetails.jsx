@@ -539,10 +539,10 @@ export default function CarDetails() {
                   <div className="space-y-6">
                     <div className="bg-white dark:bg-gray-600 rounded-2xl p-6 shadow-md">
                       <p className="text-4xl font-bold text-primary dark:text-gray-100">
-                        ₹{car.price.toLocaleString()}
+                        NPR {car.price.toLocaleString()}
                       </p>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                        Starting at ₹{calculateMonthlyPayment()}/month with ₹
+                        Starting at NPR {calculateMonthlyPayment()}/month with NPR 
                         {downPayment.toLocaleString()} down for {loanTerm}{" "}
                         months
                       </p>
@@ -557,18 +557,18 @@ export default function CarDetails() {
                       {showBreakdown && (
                         <div className="mt-4 text-base">
                           <p>
-                            <strong>Base Price:</strong> ₹
+                            <strong>Base Price:</strong> NPR 
                             {car.price.toLocaleString()}
                           </p>
                           <p>
-                            <strong>Taxes (8%):</strong> ₹{car.price * 0.08}
+                            <strong>Taxes (8%):</strong> NPR {car.price * 0.08}
                           </p>
                           <p>
-                            <strong>Registration Fee:</strong> ₹300
+                            <strong>Registration Fee:</strong> NPR 300
                           </p>
                           <p>
-                            {/* <strong>Total:</strong> ₹{car.price + car.price * 0.08 + 300} */}
-                            <strong>Total:</strong> ₹{totalCost}
+                            {/* <strong>Total:</strong> NPR {car.price + car.price * 0.08 + 300} */}
+                            <strong>Total:</strong> NPR {totalCost}
                           </p>
                         </div>
                       )}

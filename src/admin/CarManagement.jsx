@@ -463,7 +463,7 @@ function CarManagement() {
                       {listing.carType || "N/A"}
                     </td>
                     <td className="py-2 px-4 border-b">
-                      ₹
+                      NPR 
                       {listing.price
                         ? listing.price.toLocaleString(undefined, {
                             minimumFractionDigits: 2,
@@ -857,7 +857,7 @@ function CarManagement() {
                   <div>
                     <h3 className="text-lg font-semibold">Price:</h3>
                     <p>
-                      ₹
+                      NPR 
                       {Number(
                         selectedListing.price?.$numberDecimal ||
                           selectedListing.price

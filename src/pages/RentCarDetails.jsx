@@ -492,7 +492,7 @@ export default function RentCarDetails() {
                         Mileage Policy
                       </h3>
                       <p className="text-gray-600 dark:text-gray-300">
-                        150 miles per day included. ₹0.25 per additional mile.
+                        150 miles per day included. NPR 0.25 per additional mile.
                       </p>
                     </div>
                     <div>
@@ -591,7 +591,7 @@ export default function RentCarDetails() {
                   <div className="flex justify-between items-center mb-6">
                     <div>
                       <p className="text-4xl font-bold">
-                        ₹{rentalRates[rentalPeriod]}
+                        NPR {rentalRates[rentalPeriod]}
                       </p>
                       <p className="text-sm text-gray-500">
                         per {rentalPeriod}
@@ -613,14 +613,14 @@ export default function RentCarDetails() {
                   {showBreakdown && (
                     <div className="mt-4 text-base">
                       <p>
-                        <strong>Daily Rate:</strong> ₹
+                        <strong>Daily Rate:</strong> NPR 
                         {car.price.toLocaleString()}
                       </p>
                       <p>
-                        <strong>Weekly Rate:</strong> ₹{car.price * 7}
+                        <strong>Weekly Rate:</strong> NPR {car.price * 7}
                       </p>
                       <p>
-                        <strong>Monthly Rate:</strong> ₹{car.price * 30}
+                        <strong>Monthly Rate:</strong> NPR {car.price * 30}
                       </p>
                     </div>
                   )}
@@ -689,7 +689,7 @@ export default function RentCarDetails() {
                             className="rounded border-gray-300"
                           />
                           <span>
-                            {addon.charAt(0).toUpperCase() + addon.slice(1)} (₹
+                            {addon.charAt(0).toUpperCase() + addon.slice(1)} (NPR 
                             {price}/day)
                           </span>
                         </label>
@@ -700,7 +700,7 @@ export default function RentCarDetails() {
                       <div className="flex justify-between mb-2">
                         <span>Total Price:</span>
                         <span className="font-bold">
-                          ₹{calculateTotalPrice()}
+                          NPR {calculateTotalPrice()}
                         </span>
                       </div>
                       <p className="text-sm text-gray-500">

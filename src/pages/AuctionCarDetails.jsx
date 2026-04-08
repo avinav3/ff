@@ -83,7 +83,7 @@ function AuctionCarDetails() {
       parseFloat(highestBid || car?.price?.$numberDecimal)
     ) {
       setMessage(
-        `Bid should be higher than ₹${parseFloat(
+        `Bid should be higher than NPR ${parseFloat(
           highestBid || car?.price?.$numberDecimal || 0
         ).toLocaleString()}`
       );
@@ -135,7 +135,7 @@ function AuctionCarDetails() {
             {carType} • {transmission} • {fuelType}
           </p>
           <p className="text-xl font-semibold text-green-700 mb-2">
-            Starting Price: ₹
+            Starting Price: NPR 
             {parseFloat(price?.$numberDecimal || 0).toLocaleString()}
           </p>
 
@@ -146,7 +146,7 @@ function AuctionCarDetails() {
                 <br />
                 🚗 Sold to User ID: <strong>{car.winner.user_id.name}</strong>
                 <br />
-                💰 Winning Bid: ₹
+                💰 Winning Bid: NPR 
                 {parseFloat(car.winner.bidAmount).toLocaleString()}
               </div>
             ) : (
@@ -166,12 +166,12 @@ function AuctionCarDetails() {
               </p>
             ) : (
               <p className="text-md font-medium text-blue-700 mb-2">
-                Current Highest Bid: ₹{parseFloat(highestBid).toLocaleString()}
+                Current Highest Bid: NPR {parseFloat(highestBid).toLocaleString()}
               </p>
             ))}
 
           <div className="mt-6">
-            <label className="block mb-1 font-medium">Your Bid (₹)</label>
+            <label className="block mb-1 font-medium">Your Bid (NPR)</label>
             <input
               type="number"
               value={bidAmount}
